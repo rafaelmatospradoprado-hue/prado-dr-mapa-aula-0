@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Aula 0 | Mapa mental | Rafael Prado</title>
+<style>
+:root{--bg:#0e0b08;--card:#1a140e;--tx:#f4ede5;--mut:#b9a994;--acc:#ff8a1f}
+*{box-sizing:border-box}
+html{background:#0e0b08}
+body{margin:0;background:radial-gradient(1400px 800px at 50% 0%,#2b1a0b 0%,var(--bg) 62%) fixed;color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 16px 4px;max-width:1400px;margin:0 auto}
+.brand{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);font-weight:800}
+h1{font-size:24px;margin:4px 0 2px;line-height:1.2}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{background:var(--card);color:var(--tx);border:1px solid #3a2c1e;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+.hint{color:var(--mut);font-size:12.5px;margin:8px 0 0}
+.stage{overflow:auto;padding:10px 12px 60px;-webkit-overflow-scrolling:touch}
+#wrap{position:relative;margin:0 auto}
+#cv{position:absolute;left:0;top:0;transform-origin:0 0}
+#lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.n{position:absolute;display:none;border-radius:14px;padding:9px 13px;font-size:14.5px;line-height:1.35;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--tx);cursor:default;transition:box-shadow .15s}
+.n .d{display:block;font-weight:400;color:var(--mut);font-size:12.8px;margin-top:3px}
+.n.has{cursor:pointer;font-weight:600;padding-right:30px}
+.n.has::after{content:"+";position:absolute;right:9px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:var(--c);color:#1a1208;font-size:14px;line-height:18px;text-align:center;font-weight:800}
+.n.has.open::after{content:"\2212"}
+.n.has:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.n.l1{background:var(--c);color:#1a1208;font-size:16px;font-weight:800;border-radius:999px;padding:11px 36px 11px 18px}
+.n.l1.has::after{background:#1a1208;color:var(--c)}
+.n.root{background:linear-gradient(135deg,#ff8a1f,#ff5a00);border:3px solid #ffd2a3;color:#1a0d02;border-radius:24px;text-align:center;font-size:24px;font-weight:900;padding:18px 16px;box-shadow:0 0 40px rgba(255,138,31,.35);cursor:default}
+.n.root small{display:block;font-size:13px;font-weight:600;margin-top:4px;color:#3a1c05}
+.n.w{border-style:dashed;color:#ffd27a}
+.n.w .d{color:#d9b567}
+footer{max-width:1400px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Rafael Prado, gestor de tráfego</div>
+  <h1>Aula 0: o que você precisa antes de anunciar</h1>
+  <p class="sub">Mapa mental da Aula 0. Low ticket BR, ticket de R$47 a R$97.</p>
+  <div class="bar">
+    <button id="openAll">Abrir tudo</button>
+    <button id="closeAll">Fechar tudo</button>
+    <button id="zin">+</button><button id="zout">&minus;</button><button id="fit">Ajustar</button>
+  </div>
+  <p class="hint">Toque nos blocos com + para abrir. Arraste pra navegar.</p>
+</header>
+<div class="stage"><div id="wrap"><div id="cv"><svg id="lines"></svg></div></div></div>
+<footer>Material de mentoria. Feito por Rafael Prado, gestor de tráfego. Próxima: Aula 1.</footer>
+<script>
+const DATA=[
+{c:'#ff8a1f',t:'1. Alinhamento',k:[
+ {t:'Esta aula é para low ticket BR',d:'Low ticket Latam é outra aula.'},
+ {t:'Ticket do front: R$47 a R$97'},
+ {t:'O teste só diz se a oferta vende',d:'Você testa só o front.'},
+ {t:'Low ticket se ganha no back-end',k:[
+   {t:'No front você não tem lucro',d:'Pode ter prejuízo. O low ticket não foi feito pra dar lucro no front.'},
+   {t:'Lucro vem de order bump e upsell',d:'Meta: ticket médio de R$47 pra cima.'},
+   {t:'Ticket médio abaixo disso',d:'A gente também testa se a oferta aguenta preço mais alto.'},
+   {t:'Ideal: já escolher no SPY uma oferta com ticket um pouco mais alto'}]},
+ {t:'Oferta de R$19,90?',d:'Escala mais difícil. Sem ticket médio bom você não escala e não ganha bem. A escala vai ser no criativo.'},
+ {t:'Caixa mínimo: R$600',k:[
+   {t:'O que é caixa',d:'Dinheiro destinado a anúncio que você aceita investir e perder. Não é o que tem no banco, nem moto, nem carro.'},
+   {t:'Por que gastar no teste',d:'Você gasta pra ler métrica e dado, e na próxima rodada ter ROI.'},
+   {t:'Estruturas de R$300 e de R$600',d:'Mostradas na Aula 1.'}]},
+ {t:'20 a 30 criativos pro teste (30 é o ideal)',k:[
+   {t:'Dá pra testar com menos?',d:'Dá, mas demora mais pra ter dado, pra otimizar e pra ter dinheiro.'},
+   {t:'Dos 20, uns 3 a 5 vão escalar',d:'Eles são isolados e começam a gerar venda. Como isolar: Aula 1.'},
+   {t:'Na validação você precisa de mais criativo',d:'Então já faz logo de 20 a 30.'}]},
+ {t:'Escala nível 1 do low ticket: volume de criativo'}]},
+{c:'#4ade80',t:'2. Funil e criativos',k:[
+ {t:'Escolher o funil',d:'Página, quiz, VSL ou mini VSL. Ainda não está estruturado aqui: volta pra aula do Ender.'},
+ {t:'A função do teste de criativo',d:'Testar o caminho até o checkout.'},
+ {t:'Cada criativo é um ponto de contato',k:[
+   {t:'O que é ponto de contato',d:'Cada vez que o lead encontra sua oferta. Viu o 1, não comprou. Viu o 2, não comprou. Viu o 3, comprou.'},
+   {t:'Micro ecossistemas',d:'Agrupar os pontos de contato é papo avançado. Fica pro próximo material.'}]}]},
+{c:'#c084fc',t:'3. Media buyer e otimização',k:[
+ {t:'Gestor de tráfego, gestor de performance, assessoria',d:'Tudo é a mesma coisa: quem compra mídia e gere a performance da operação.'},
+ {t:'Media buyer (comprador de mídia)',d:'Compra métrica e anúncio barato. Leva gente pro seu funil de forma barata e assertiva.'},
+ {t:'Otimização',k:[
+   {t:'Não existe tráfego sem otimização',d:'Um bom gestor é media buyer e ótimo em otimização.'},
+   {t:'O que o otimizador precisa saber',d:'Copy, criativo (dizer o que é cada um), interpretar métrica, experiência e feeling.'},
+   {t:'O que é feeling',d:'Conhecimento empírico que você nem sempre consegue explicar. Vem de bunda na cadeira.'}]},
+ {t:'Como o mentorado começa',k:[
+   {t:'Começa estudando',d:'O gerenciador parece um painel de avião. É um campo novo.'},
+   {t:'Otimização você já começou bem',d:'Já fez oferta, modelagem e criativo.'},
+   {t:'Tráfego se aprende anunciando',d:'Gastando dinheiro, tendo lucro e ROI. Nas trincheiras.'}]}]},
+{c:'#fbbf24',t:'4. Ativos',k:[
+ {t:'BM (Business Manager)',d:'Onde seu Facebook, seu Instagram e suas contas ficam conectados. É onde mora o portfólio e os ativos.'},
+ {t:'Portfólio',d:'Fica dentro da BM. É como a sua empresa lá dentro, com os ativos dela: contas de anúncio, páginas, Instagram. O nome não aparece pra ninguém.'},
+ {t:'Página do Facebook + Instagram'},
+ {t:'Contas de anúncio',d:'Onde a campanha roda. Começa com 2 e passa pra 3 quando o caixa crescer.'},
+ {t:'Conta pessoal não roda anúncio',d:'A qualidade é menor, não dá ROI e você não consegue lateralizar pra outras contas. Escute a voz da sabedoria, não rode.'}]},
+{c:'#f87171',t:'5. Qualidade e aquecimento',k:[
+ {t:'Conta com mais de 1 ano',d:'Quanto mais antiga, melhor. 2020, 2022 e 2023 são excelentes.'},
+ {t:'Conta de tia, mãe ou avó',d:'Que já rodou anúncio, com qualidade boa e e-mail antigo, não criado agora.'},
+ {t:'Conta de terceiro ou de fornecedor',w:1,d:'Só de fornecedor de procedência. Peça permissão e avise que pode vir restrição na conta de anúncio ou na página. Se cair, o investimento se perde. Depende de quão black é a oferta.'},
+ {t:'Verificação de identidade na BM',d:'Melhora e amplifica a qualidade da conta.'},
+ {t:'Recarga com cartão de crédito',d:'A Meta confia mais em você e aumenta o tier da conta.'},
+ {t:'Tier da conta',d:'Confiança da Meta na conta, de 1 (mais fraco, limite curto) a 5 (raríssimo). Termo de mercado.'},
+ {t:'Foto de perfil e capa de IA realistas',d:'Parecidas com a oferta original que você está modelando.'},
+ {t:'Pessoa criada por IA pode ferir a política de identidade da Meta',w:1,d:'Confira antes de publicar.'},
+ {t:'5 postagens na página antes de anunciar'},
+ {t:'Campanha de engajamento pra aquecer',d:'Uma postagem só, de R$10 a R$20 por dia, por 48h. Só pra aquecer a conta.'},
+ {t:'Duas contas, dois papéis',d:'A estrutura vai sofisticando conforme o caixa e o dinheiro entram.',k:[{t:'CA1: teste de criativo'},{t:'CA2: limite de lance'},{t:'Sem escala ainda'}]}]},
+{c:'#2dd4bf',t:'6. Pixel e rastreio',k:[
+ {t:'Instalar o pixel',d:'Na plataforma que você usar (Hotmart, Kiwify, Kirvano, Ticto e outras). Pesquisa no YouTube como configurar.',k:[{t:'Na página: page view'},{t:'No checkout: finalização de compra'}]},
+ {t:'Compra teste',d:'Não é obrigatória. Excelente recomendação se tiver dinheiro: o Facebook já registra a compra e o botão de compra fica verdinho.'},
+ {t:'UTMify',d:'Rastreia o funil inteiro com menos chance de erro que o Facebook e mostra suas vendas num visual melhor. Cerca de R$110 por mês.',k:[{t:'Colocar o pixel nela'},{t:'Usar a URL dela no anúncio'}]}]},
+{c:'#60a5fa',t:'7. Públicos personalizados',k:[
+ {t:'O que é',d:'Onde você diz pro Facebook quem é seu público engajado e quem é seu público comprador.'},
+ {t:'Onde fica',d:'Público e privacidade, parte de baixo das configurações.'},
+ {t:'Site (pixel), 180 dias',d:'Quanto mais tempo, mais o Facebook tem pra procurar essa galera.',k:[{t:'Engajado: finalização de compra (IC)'},{t:'Comprador: compra'}]},
+ {t:'Por que importa',d:'Quando você lateraliza pra outra conta, o Facebook já sabe quem engaja e quem compra. Você economiza dinheiro e melhora a qualidade de tudo.'}]},
+{c:'#ff8a1f',t:'8. Fechamento da Aula 0',k:[
+ {t:'Se familiarizar com o gerenciador',d:'Aula longa e básica. Entender como o mercado americano funciona. Necessário pra ficar bom.',k:[{t:'Pedro Sobral: Como fazer anúncios no Meta Ads em 2025 (Tutorial completo), Live #314',d:'Canal Subido no YouTube.'}]},
+ {t:'Ler a documentação da Meta',d:'Estudar tráfego a fundo define se você vira um baita gestor ou se fica dependendo de alguém dizer o que mudou.'},
+ {t:'Pendência antes da reunião',d:'Ter um Facebook antigo. O resto a gente configura junto na reunião.'},
+ {t:'Próximo: Aula 1',d:'Colunas de métrica, estruturas de R$300 e R$600 e isolamento.'}]}
+];
+const WD=[220,200,260,270,270,270],GX=56,GY=12;
+const cv=document.getElementById('cv'),wrap=document.getElementById('wrap'),svg=document.getElementById('lines');
+let scale=1,userScaled=false,size={w:0,h:0};
+const root={depth:0,open:true,children:[],el:document.createElement('div')};
+root.el.className='n root';root.el.innerHTML='Aula 0<small>Tudo o que vem antes de subir campanha</small>';cv.appendChild(root.el);
+function mk(it,depth,color,side,parent){
+  const n={depth,color,side,parent,open:false,children:[],it};
+  const el=document.createElement('div');
+  el.className='n'+(depth===1?' l1':'')+(it.w?' w':'')+(it.k?' has':'');
+  el.style.setProperty('--c',color);
+  const t=document.createElement('span');t.textContent=(it.w?'⚠ ':'')+it.t;el.appendChild(t);
+  if(it.d){const d=document.createElement('span');d.className='d';d.textContent=it.d;el.appendChild(d)}
+  cv.appendChild(el);n.el=el;
+  if(it.k){n.children=it.k.map(c=>mk(c,depth+1,color,side,n));el.addEventListener('click',()=>{n.open=!n.open;el.classList.toggle('open',n.open);layout()})}
+  return n;
+}
+const half=Math.ceil(DATA.length/2);
+DATA.forEach((b,i)=>root.children.push(mk(b,1,b.c,i<half?1:-1,root)));
+const ALL=[];(function c(n){ALL.push(n);n.children.forEach(c)})(root);
+function W(d){return WD[Math.min(d,WD.length-1)]}
+function show(n){n.el.style.display='block';n.el.style.width=W(n.depth)+'px';n.h=n.el.offsetHeight;if(n.open)n.children.forEach(show)}
+function sumH(a){return a.reduce((s,x)=>s+x.sh,0)+Math.max(0,a.length-1)*GY}
+function measure(n){n.children.forEach(measure);n.sh=(n.open&&n.children.length)?Math.max(n.h,sumH(n.children)):n.h}
+function place(n,x,top){
+  n.x=x;n.y=top+(n.sh-n.h)/2;
+  if(n.open&&n.children.length){
+    const cd=W(n.depth+1);
+    const cx=n.side>0?n.x+W(n.depth)+GX:n.x-GX-cd;
+    let yy=top+(n.sh-sumH(n.children))/2;
+    n.children.forEach(ch=>{place(ch,cx,yy);yy+=ch.sh+GY});
+  }
+}
+function vis(n,f){f(n);if(n.open)n.children.forEach(c=>vis(c,f))}
+function layout(){
+  ALL.forEach(n=>n.el.style.display='none');
+  show(root);measure(root);
+  root.x=-W(0)/2;root.y=-root.h/2;
+  [1,-1].forEach(s=>{
+    const arr=root.children.filter(c=>c.side===s);
+    let yy=-sumH(arr)/2;
+    arr.forEach(c=>{const x=s>0?root.x+W(0)+GX:root.x-GX-W(1);place(c,x,yy);yy+=c.sh+GY});
+  });
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  vis(root,n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+W(n.depth));y1=Math.max(y1,n.y+n.h)});
+  const P=20,ox=P-x0,oy=P-y0;
+  vis(root,n=>{n.el.style.left=(n.x+ox)+'px';n.el.style.top=(n.y+oy)+'px'});
+  size={w:x1-x0+2*P,h:y1-y0+2*P};
+  svg.setAttribute('width',size.w);svg.setAttribute('height',size.h);
+  let p='';
+  vis(root,n=>{
+    if(!n.open)return;
+    n.children.forEach(c=>{
+      const s=n===root?c.side:n.side;
+      const ax=s>0?n.x+W(n.depth):n.x,ay=n.y+n.h/2;
+      const bx=s>0?c.x:c.x+W(c.depth),by=c.y+c.h/2;
+      const mx=(ax+bx)/2;
+      const sw=c.depth===1?5:c.depth===2?3:2;
+      p+=`<path d="M${ax+ox},${ay+oy} C${mx+ox},${ay+oy} ${mx+ox},${by+oy} ${bx+ox},${by+oy}" fill="none" stroke="${c.color}" stroke-width="${sw}" stroke-linecap="round" opacity=".9"/>`;
+    });
+  });
+  svg.innerHTML=p;
+  apply();
+}
+function fitScale(){const avail=Math.max(280,document.documentElement.clientWidth-24);return Math.min(1,Math.max(.58,avail/size.w))}
+function apply(){
+  if(!userScaled)scale=fitScale();
+  cv.style.transform=`scale(${scale})`;
+  wrap.style.width=(size.w*scale)+'px';wrap.style.height=(size.h*scale)+'px';
+  const st=document.querySelector('.stage');st.scrollLeft=Math.max(0,(size.w*scale-st.clientWidth)/2);
+}
+function setAll(v){ALL.forEach(n=>{if(n.children.length&&n!==root){n.open=v;n.el.classList.toggle('open',v)}});layout()}
+document.getElementById('openAll').onclick=()=>{userScaled=false;setAll(true)};
+document.getElementById('closeAll').onclick=()=>{userScaled=false;setAll(false)};
+document.getElementById('zin').onclick=()=>{userScaled=true;scale=Math.min(2,scale*1.2);apply()};
+document.getElementById('zout').onclick=()=>{userScaled=true;scale=Math.max(.3,scale/1.2);apply()};
+document.getElementById('fit').onclick=()=>{userScaled=false;apply()};
+window.addEventListener('resize',()=>{if(!userScaled)apply()});
+layout();
+</script>
+</body>
+</html>

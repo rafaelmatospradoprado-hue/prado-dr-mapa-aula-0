@@ -35,6 +35,13 @@ button:hover{border-color:var(--acc);color:var(--acc)}
 .n.w{border-style:dashed;color:#ffd27a}
 .n.w .d{color:#d9b567}
 footer{max-width:1400px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:13px}
+.n{will-change:left,top,opacity;transition:box-shadow .2s,filter .25s,transform .2s}
+.n.has:active{transform:scale(.97)}
+.n.dim{filter:saturate(.35) brightness(.6)}
+.n.has.open{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),0 8px 24px rgba(0,0,0,.45)}
+.n.has::after{transition:transform .25s}
+.n.has.open::after{transform:translateY(-50%) rotate(180deg)}
+.stage{cursor:grab}.stage.grab{cursor:grabbing;user-select:none}
 </style>
 </head>
 <body>
@@ -155,8 +162,28 @@ function place(n,x,top){
   }
 }
 function vis(n,f){f(n);if(n.open)n.children.forEach(c=>vis(c,f))}
-function layout(){
-  ALL.forEach(n=>n.el.style.display='none');
+// ---- motor fluido: anima posições, desenha linhas a cada quadro, mantém o zoom e leva a câmera até o que abriu ----
+const stage=document.querySelector('.stage');
+let anim=null,focus=null,OX=0,OY=0;
+function curve(n,c,ox,oy){
+  const s=n===root?c.side:n.side;
+  const ax=s>0?n.cx+W(n.depth):n.cx,ay=n.cy+n.h/2;
+  const bx=s>0?c.cx:c.cx+W(c.depth),by=c.cy+c.h/2;
+  const mx=(ax+bx)/2,sw=c.depth===1?5:c.depth===2?3:2;
+  const op=(c.alpha==null?1:c.alpha)*(focus&&!onPath(c)?.25:.9);
+  return `<path d="M${ax+ox},${ay+oy} C${mx+ox},${ay+oy} ${mx+ox},${by+oy} ${bx+ox},${by+oy}" fill="none" stroke="${c.color}" stroke-width="${sw}" stroke-linecap="round" opacity="${op}"/>`;
+}
+function onPath(n){if(!focus)return true;for(let p=n;p;p=p.parent)if(p===focus)return true;for(let p=focus;p;p=p.parent)if(p===n)return true;return false}
+function draw(){
+  let p='';
+  ALL.forEach(n=>{if(!n.live)return;n.el.style.left=(n.cx+OX)+'px';n.el.style.top=(n.cy+OY)+'px';n.el.style.opacity=n.alpha;
+    n.el.classList.toggle('dim',!!focus&&!onPath(n));
+    if(n.open||n.closing)n.children.forEach(c=>{if(c.live)p+=curve(n,c,OX,OY)})});
+  svg.innerHTML=p;
+}
+function layout(target){
+  const was=new Map();ALL.forEach(n=>{if(n.live)was.set(n,{x:n.cx,y:n.cy})});
+  ALL.forEach(n=>{n.el.style.display='none'});
   show(root);measure(root);
   root.x=-W(0)/2;root.y=-root.h/2;
   [1,-1].forEach(s=>{
@@ -164,42 +191,78 @@ function layout(){
     let yy=-sumH(arr)/2;
     arr.forEach(c=>{const x=s>0?root.x+W(0)+GX:root.x-GX-W(1);place(c,x,yy);yy+=c.sh+GY});
   });
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  vis(root,n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+W(n.depth));y1=Math.max(y1,n.y+n.h)});
-  const P=20,ox=P-x0,oy=P-y0;
-  vis(root,n=>{n.el.style.left=(n.x+ox)+'px';n.el.style.top=(n.y+oy)+'px'});
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const now=new Set();
+  vis(root,n=>{now.add(n);x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+W(n.depth));y1=Math.max(y1,n.y+n.h)});
+  // quem estava visível e saiu: encolhe de volta para o pai
+  const leaving=[...was.keys()].filter(n=>!now.has(n));
+  leaving.forEach(n=>{n.el.style.display='block';let a=n.parent;while(a&&!now.has(a))a=a.parent;n.tx=a?a.x:n.cx;n.ty=a?a.y:n.cy;n.fromA=1;n.toA=0;n.parent.closing=true});
+  now.forEach(n=>{n.live=true;n.tx=n.x;n.ty=n.y;
+    if(was.has(n)){n.fx=was.get(n).x;n.fy=was.get(n).y;n.fromA=1}
+    else{const p=n.parent&&was.has(n.parent)?was.get(n.parent):{x:n.x,y:n.y};n.fx=p.x;n.fy=p.y;n.fromA=0}
+    n.toA=1});
+  leaving.forEach(n=>{n.fx=n.cx;n.fy=n.cy});
+  const P=40,ox=P-x0,oy=P-y0;
+  const old={w:size.w,h:size.h,ox:OX,oy:OY};
   size={w:x1-x0+2*P,h:y1-y0+2*P};
   svg.setAttribute('width',size.w);svg.setAttribute('height',size.h);
-  let p='';
-  vis(root,n=>{
-    if(!n.open)return;
-    n.children.forEach(c=>{
-      const s=n===root?c.side:n.side;
-      const ax=s>0?n.x+W(n.depth):n.x,ay=n.y+n.h/2;
-      const bx=s>0?c.x:c.x+W(c.depth),by=c.y+c.h/2;
-      const mx=(ax+bx)/2;
-      const sw=c.depth===1?5:c.depth===2?3:2;
-      p+=`<path d="M${ax+ox},${ay+oy} C${mx+ox},${ay+oy} ${mx+ox},${by+oy} ${bx+ox},${by+oy}" fill="none" stroke="${c.color}" stroke-width="${sw}" stroke-linecap="round" opacity=".9"/>`;
-    });
-  });
-  svg.innerHTML=p;
-  apply();
+  // mantém o que o usuário estava olhando no mesmo lugar da tela
+  const keepX=stage.scrollLeft-(old.ox-ox)*scale*(old.w?1:0),keepY=window.scrollY;
+  OX=ox;OY=oy;apply(true);
+  if(old.w){stage.scrollLeft=Math.max(0,stage.scrollLeft+(ox-old.ox)*scale)}
+  if(anim)cancelAnimationFrame(anim);
+  const t0=performance.now(),D=380,ease=t=>1-Math.pow(1-t,3);
+  (function step(t){const k=Math.min(1,(t-t0)/D),e=ease(k);
+    [...now,...leaving].forEach(n=>{n.cx=n.fx+(n.tx-n.fx)*e;n.cy=n.fy+(n.ty-n.fy)*e;n.alpha=n.fromA+(n.toA-n.fromA)*e});
+    draw();
+    if(k<1)anim=requestAnimationFrame(step);
+    else{leaving.forEach(n=>{n.live=false;n.el.style.display='none'});ALL.forEach(n=>n.closing=false);draw();anim=null;if(target)reveal(target)}
+  })(t0);
 }
-function fitScale(){const avail=Math.max(280,document.documentElement.clientWidth-24);return Math.min(1,Math.max(.58,avail/size.w))}
-function apply(){
-  if(!userScaled)scale=fitScale();
+// leva a câmera suavemente até o nó aberto e seus filhos
+function reveal(n){
+  let x0=n.x,y0=n.y,x1=n.x+W(n.depth),y1=n.y+n.h;
+  if(n.open)n.children.forEach(c=>{x0=Math.min(x0,c.x);y0=Math.min(y0,c.y);x1=Math.max(x1,c.x+W(c.depth));y1=Math.max(y1,c.y+c.h)});
+  const r=wrap.getBoundingClientRect();
+  const L=r.left+(x0+OX)*scale,R=r.left+(x1+OX)*scale,T=r.top+(y0+OY)*scale,B=r.top+(y1+OY)*scale;
+  const vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  let dx=0,dy=0;
+  if(R-L<vw-40){if(L<20)dx=L-20;else if(R>vw-20)dx=R-(vw-20)}else dx=L-20;
+  if(B-T<vh-80){if(T<70)dy=T-70;else if(B>vh-20)dy=B-(vh-20)}else dy=T-70;
+  if(dx)stage.scrollBy({left:dx,behavior:'smooth'});
+  if(dy)window.scrollBy({top:dy,behavior:'smooth'});
+}
+function fitScale(){const avail=Math.max(280,document.documentElement.clientWidth-24);return Math.min(1,Math.max(.62,avail/size.w))}
+function apply(keep){
+  if(!userScaled&&!keep)scale=fitScale();
   cv.style.transform=`scale(${scale})`;
   wrap.style.width=(size.w*scale)+'px';wrap.style.height=(size.h*scale)+'px';
-  const st=document.querySelector('.stage');st.scrollLeft=Math.max(0,(size.w*scale-st.clientWidth)/2);
+  if(!keep)stage.scrollLeft=Math.max(0,(size.w*scale-stage.clientWidth)/2);
 }
-function setAll(v){ALL.forEach(n=>{if(n.children.length&&n!==root){n.open=v;n.el.classList.toggle('open',v)}});layout()}
-document.getElementById('openAll').onclick=()=>{userScaled=false;setAll(true)};
-document.getElementById('closeAll').onclick=()=>{userScaled=false;setAll(false)};
-document.getElementById('zin').onclick=()=>{userScaled=true;scale=Math.min(2,scale*1.2);apply()};
-document.getElementById('zout').onclick=()=>{userScaled=true;scale=Math.max(.3,scale/1.2);apply()};
+// abre um ramo e fecha os irmãos (mapa encaixado, sem bagunça); foco destaca o caminho
+function toggle(n){
+  const opening=!n.open;
+  if(opening&&n.parent)n.parent.children.forEach(s=>{if(s!==n&&s.open)closeDeep(s)});
+  n.open=opening;n.el.classList.toggle('open',opening);
+  focus=opening?n:(n.parent&&n.parent!==root?n.parent:null);
+  layout(opening?n:null);
+}
+function closeDeep(n){n.open=false;n.el.classList.remove('open');n.children.forEach(closeDeep)}
+ALL.forEach(n=>{if(n.children.length&&n!==root){const el=n.el,c=el.cloneNode(true);el.replaceWith(c);n.el=c;c.addEventListener('click',e=>{e.stopPropagation();if(moved)return;toggle(n)})}});
+root.el.addEventListener('click',()=>{focus=null;draw()});
+function setAll(v){ALL.forEach(n=>{if(n.children.length&&n!==root){n.open=v;n.el.classList.toggle('open',v)}});focus=null;layout()}
+document.getElementById('openAll').onclick=()=>{userScaled=false;setAll(true);apply()};
+document.getElementById('closeAll').onclick=()=>{userScaled=false;setAll(false);apply()};
+document.getElementById('zin').onclick=()=>{userScaled=true;scale=Math.min(2,scale*1.2);apply(true)};
+document.getElementById('zout').onclick=()=>{userScaled=true;scale=Math.max(.3,scale/1.2);apply(true)};
 document.getElementById('fit').onclick=()=>{userScaled=false;apply()};
+// arrastar para mover o mapa (mouse)
+let drag=null,moved=false;
+stage.addEventListener('mousedown',e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,sl:stage.scrollLeft,sy:window.scrollY};moved=false;stage.classList.add('grab')});
+window.addEventListener('mousemove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;stage.scrollLeft=drag.sl-dx;window.scrollTo(0,drag.sy-dy)});
+window.addEventListener('mouseup',()=>{drag=null;stage.classList.remove('grab');setTimeout(()=>moved=false,0)});
 window.addEventListener('resize',()=>{if(!userScaled)apply()});
-layout();
+ALL.forEach(n=>{n.cx=0;n.cy=0;n.alpha=1});
+layout();apply();
 </script>
 </body>
 </html>
